@@ -15,12 +15,27 @@ interface ClothingDao {
     @Query("SELECT * FROM clothing_items WHERE category = :category ORDER BY id DESC")
     fun getItemsByCategory(category: String): Flow<List<ClothingItem>>
 
+    @Query("""
+        SELECT * FROM clothing_items
+        WHERE (:category IS NULL OR category = :category)
+        AND (
+            :search = ''
+            OR name LIKE '%' || :search || '%'
+            OR description LIKE '%' || :search || '%'
+        )
+        ORDER BY id DESC
+    """)
+    fun searchItems(search: String, category: String?): Flow<List<ClothingItem>>
+
+    @Query("SELECT COUNT(*) FROM clothing_items WHERE :category IS NULL OR category = :category")
+    suspend fun countItems(category: String?): Int
+
     @Insert
     suspend fun insert(item: ClothingItem): Long
 
     @Update
-    suspend fun update(item: ClothingItem)
+    suspend fun update(item: ClothingItem): Int
 
     @Delete
-    suspend fun delete(item: ClothingItem)
+    suspend fun delete(item: ClothingItem): Int
 }

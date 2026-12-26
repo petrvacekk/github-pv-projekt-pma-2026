@@ -1,8 +1,25 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.Ownly" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="android:windowBackground">@color/ownly_background</item>
+        <item name="android:colorBackground">@color/ownly_background</item>
+        <item name="colorOnBackground">@color/ownly_text</item>
+        <item name="colorSurface">@color/ownly_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ownly_surface</item>
+        <item name="colorSurfaceVariant">@color/ownly_background</item>
+        <item name="colorOnSurface">@color/ownly_text</item>
+        <item name="colorOnSurfaceVariant">@color/ownly_secondary_text</item>
+        <item name="colorPrimary">@color/ownly_primary</item>
+        <item name="colorOnPrimary">@color/ownly_on_primary</item>
+        <item name="colorSecondary">@color/ownly_text</item>
+        <item name="colorSecondaryContainer">@color/ownly_accent</item>
+        <item name="colorOnSecondaryContainer">@color/ownly_text</item>
+        <item name="colorOutline">@color/ownly_secondary_text</item>
+        <item name="colorOutlineVariant">@color/ownly_border</item>
+        <item name="colorError">@color/ownly_error</item>
+        <item name="android:textColorPrimary">@color/ownly_text</item>
+        <item name="android:textColorSecondary">@color/ownly_secondary_text</item>
+        <item name="android:textColorHint">@color/ownly_secondary_text</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Ownly.Dialog</item>
     </style>
 
     <style name="Theme.Ownly" parent="Base.Theme.Ownly" />

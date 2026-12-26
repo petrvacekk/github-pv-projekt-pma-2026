@@ -9,10 +9,12 @@ import androidx.fragment.app.Fragment
 import com.example.ownly.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val binding = ActivityMainBinding.inflate(layoutInflater)
+        binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -22,6 +24,8 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             showFragment(HomeFragment())
+        } else {
+            selectNavigation(supportFragmentManager.findFragmentById(R.id.fragment_container))
         }
 
         binding.buttonHome.setOnClickListener { showFragment(HomeFragment()) }
@@ -29,7 +33,14 @@ class MainActivity : AppCompatActivity() {
         binding.buttonOutfits.setOnClickListener { showFragment(OutfitsFragment()) }
     }
 
+    private fun selectNavigation(fragment: Fragment?) {
+        binding.buttonHome.isSelected = fragment is HomeFragment
+        binding.buttonWardrobe.isSelected = fragment is WardrobeFragment
+        binding.buttonOutfits.isSelected = fragment is OutfitsFragment
+    }
+
     private fun showFragment(fragment: Fragment) {
+        selectNavigation(fragment)
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ownly_background">#171716</color>
+    <color name="ownly_surface">#242423</color>
+    <color name="ownly_primary">#ECE9E2</color>
+    <color name="ownly_on_primary">#202020</color>
+    <color name="ownly_accent">#48443D</color>
+    <color name="ownly_text">#F5F3EE</color>
+    <color name="ownly_secondary_text">#C1BEB8</color>
+    <color name="ownly_border">#3B3A37</color>
+    <color name="ownly_error">#FF9D96</color>
+    <color name="ownly_ripple">#80635F57</color>
+</resources>

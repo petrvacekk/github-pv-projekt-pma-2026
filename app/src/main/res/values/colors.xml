@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="ownly_background">#F1F0EE</color>
+    <color name="ownly_surface">#FFFFFF</color>
+    <color name="ownly_primary">#202020</color>
+    <color name="ownly_on_primary">#FFFFFF</color>
+    <color name="ownly_accent">#DAD5CB</color>
+    <color name="ownly_text">#202020</color>
+    <color name="ownly_secondary_text">#73716D</color>
+    <color name="ownly_border">#E5E3DE</color>
+    <color name="ownly_error">#A3332C</color>
+    <color name="ownly_ripple">#80DAD5CB</color>
 </resources>

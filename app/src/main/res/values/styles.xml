@@ -1,0 +1,88 @@
+<resources>
+    <style name="Widget.Ownly.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <style name="Widget.Ownly.Button.Surface">
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="iconTint">?attr/colorOnSurface</item>
+        <item name="rippleColor">@color/ownly_ripple</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
+
+    <style name="Widget.Ownly.Button.Navigation">
+        <item name="backgroundTint">@color/ownly_navigation</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Widget.Ownly.Button.Category" parent="Widget.Ownly.Button.Surface">
+        <item name="android:minHeight">112dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:paddingTop">18dp</item>
+        <item name="android:paddingBottom">18dp</item>
+        <item name="android:gravity">center</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconSize">32dp</item>
+        <item name="iconPadding">12dp</item>
+    </style>
+
+    <style name="Widget.Ownly.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/ownly_field_stroke</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Ownly.Photo" parent="">
+        <item name="android:background">?attr/colorSurfaceVariant</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:src">@drawable/ic_photo_placeholder</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Ownly.Photo</item>
+    </style>
+
+    <style name="ShapeAppearance.Ownly.Photo" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ThemeOverlay.Ownly.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:windowElevation">2dp</item>
+        <item name="alertDialogStyle">@style/Ownly.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Ownly.Button</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Ownly.DialogAction</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Ownly.DialogAction</item>
+    </style>
+
+    <style name="Ownly.Dialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Ownly.Photo</item>
+    </style>
+
+    <style name="Widget.Ownly.DialogAction" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:layout_marginBottom="12dp"
+    android:orientation="horizontal">
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/back_to_categories"
+        style="@style/Widget.Ownly.Button.Surface"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/back_to_categories" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/search_wardrobe"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_ownly_control"
+        android:minHeight="48dp"
+        android:focusable="false"
+        android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+        app:queryBackground="@null"
+        android:saveEnabled="false"
+        app:iconifiedByDefault="false"
+        app:queryHint="@string/search_wardrobe" />
+
+    <Spinner
+        android:id="@+id/category_filter"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_ownly_spinner"
+        android:paddingStart="12dp"
+        android:paddingEnd="40dp"
+        android:spinnerMode="dropdown"
+        android:minHeight="48dp"
+        android:saveEnabled="false" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/add_item"
+        style="@style/Widget.Ownly.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/add_item" />
+</LinearLayout>

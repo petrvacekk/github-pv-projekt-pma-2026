@@ -10,5 +10,6 @@ data class ClothingItem(
     val category: String,
     val description: String,
     // Use the smallest currency unit (e.g. haléře) to store the price exactly.
-    val purchasePriceInMinorUnits: Long
+    val purchasePriceInMinorUnits: Long,
+    val photoFileName: String? = null
 )
