@@ -14,7 +14,16 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class WardrobeMigrationTest {
     @Test
-    fun migrationPreservesClothing() {
+    fun migrationFromVersion1PreservesClothing() {
+        verifyMigration(1)
+    }
+
+    @Test
+    fun migrationFromVersion2PreservesPhotoName() {
+        verifyMigration(2)
+    }
+
+    private fun verifyMigration(startVersion: Int) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "wardrobe-test-${UUID.randomUUID()}.db"
         try {
@@ -27,14 +36,18 @@ class WardrobeMigrationTest {
                     )
                 """)
                 db.execSQL("INSERT INTO clothing_items VALUES (42, 'T-shirt', 'category_t_shirts', 'Cotton', 12950)")
-                db.version = 1
+                if (startVersion == 2) {
+                    db.execSQL("ALTER TABLE clothing_items ADD COLUMN photoFileName TEXT")
+                    db.execSQL("UPDATE clothing_items SET photoFileName = 'shirt.jpg' WHERE id = 42")
+                }
+                db.version = startVersion
             }
             val room = Room.databaseBuilder(context, AppDatabase::class.java, name)
-                .addMigrations(AppDatabase.MIGRATION_1_2)
+                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
                 .build()
             try {
                 val db = room.openHelper.readableDatabase
-                assertEquals(2, db.version)
+                assertEquals(3, db.version)
                 db.query("SELECT * FROM clothing_items").use { row ->
                     assertEquals(1, row.count)
                     assertTrue(row.moveToFirst())
@@ -43,7 +56,19 @@ class WardrobeMigrationTest {
                     assertEquals("category_t_shirts", row.getString(row.getColumnIndexOrThrow("category")))
                     assertEquals("Cotton", row.getString(row.getColumnIndexOrThrow("description")))
                     assertEquals(12950L, row.getLong(row.getColumnIndexOrThrow("purchasePriceInMinorUnits")))
-                    assertTrue(row.isNull(row.getColumnIndexOrThrow("photoFileName")))
+                    val expectedPhoto = if (startVersion == 2) "shirt.jpg" else null
+                    assertEquals(expectedPhoto, row.getString(row.getColumnIndexOrThrow("photoFileName")))
+                }
+                db.execSQL("INSERT INTO outfits (name) VALUES ('Weekend')")
+                db.execSQL("INSERT INTO outfit_items VALUES (1, 42)")
+                db.execSQL("DELETE FROM outfits WHERE id = 1")
+                db.query("SELECT COUNT(*) FROM outfit_items").use { rows ->
+                    assertTrue(rows.moveToFirst())
+                    assertEquals(0, rows.getInt(0))
+                }
+                db.query("SELECT COUNT(*) FROM clothing_items").use { rows ->
+                    assertTrue(rows.moveToFirst())
+                    assertEquals(1, rows.getInt(0))
                 }
             } finally {
                 room.close()

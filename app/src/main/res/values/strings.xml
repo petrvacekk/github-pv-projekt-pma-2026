@@ -23,6 +23,22 @@
     </plurals>
     <string name="wardrobe">Wardrobe</string>
     <string name="outfits">Outfits</string>
+    <string name="my_outfits">My Outfits</string>
+    <string name="create_outfit">Create outfit</string>
+    <string name="edit_outfit">Edit outfit</string>
+    <string name="no_outfits">No outfits yet</string>
+    <string name="outfit_name">Outfit name (required)</string>
+    <string name="outfit_name_required">Enter an outfit name.</string>
+    <string name="select_clothing">Choose clothing</string>
+    <string name="outfit_items_required">Select at least one item.</string>
+    <string name="empty_wardrobe">Add clothing in Wardrobe first.</string>
+    <string name="empty_outfit">No clothing in this outfit. Edit it to add items.</string>
+    <string name="cancel">Cancel</string>
+    <string name="back_to_outfits">Back to outfits</string>
+    <string name="delete_outfit">Delete outfit</string>
+    <string name="confirm_delete_outfit">Delete “%1$s”? Its clothing will stay in your wardrobe.</string>
+    <string name="outfit_write_failed">Could not save the change. Check the selected items and try again.</string>
+    <string name="outfit_photo">Photo of %1$s</string>
     <string name="category_t_shirts">T-shirts</string>
     <string name="category_pants">Pants</string>
     <string name="category_hoodies">Hoodies</string>
