@@ -1,6 +1,26 @@
 <resources>
     <string name="app_name">Ownly</string>
     <string name="home">Home</string>
+    <string name="overview">Overview</string>
+    <string name="total_purchase_value">Total purchase value</string>
+    <string name="categories">Categories</string>
+    <string name="category_count">%1$d</string>
+    <string name="average_recorded_price">Average recorded price</string>
+    <string name="no_recorded_price">—</string>
+    <string name="category_breakdown">Category breakdown</string>
+    <string name="no_categories">No categories to display yet</string>
+    <string name="unknown_category">Unknown category</string>
+    <string name="category_total">Total</string>
+    <string name="share_below_threshold">&lt;%1$s</string>
+    <string name="share_above_threshold">&gt;%1$s</string>
+    <plurals name="category_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="wardrobe_item_count">
+        <item quantity="one">%1$d item in your wardrobe</item>
+        <item quantity="other">%1$d items in your wardrobe</item>
+    </plurals>
     <string name="wardrobe">Wardrobe</string>
     <string name="outfits">Outfits</string>
     <string name="category_t_shirts">T-shirts</string>
