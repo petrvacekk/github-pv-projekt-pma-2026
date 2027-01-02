@@ -9,22 +9,47 @@ import com.example.ownly.data.ClothingItem
 import com.example.ownly.data.WardrobeSummary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.future.future
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class WardrobeSummaryRoomTest {
     @Test
+    fun overflowingPriceDoesNotReplaceTheOriginalItem() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            CoroutineScope(Dispatchers.IO).future {
+                val dao = database.clothingDao()
+                val item = ClothingItem(name = "Shirt", category = "category_t_shirts",
+                    description = "", purchasePriceInMinorUnits = 1)
+                val original = item.copy(id = dao.insert(item))
+                dao.save(item.copy(name = "Coat", purchasePriceInMinorUnits = Long.MAX_VALUE - 1))
+                try {
+                    dao.save(original.copy(purchasePriceInMinorUnits = 2))
+                    fail("The wardrobe total would overflow")
+                } catch (_: ArithmeticException) {
+                    assertEquals(original, dao.getAllItems().first().last())
+                    assertEquals(Long.MAX_VALUE, dao.getWardrobeSummary().first().totalPriceInMinorUnits)
+                }
+            }.get()
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun summaryUpdatesAfterEachChange() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         try {
-            // Only the instrumentation test thread waits for the coroutine.
             CoroutineScope(Dispatchers.IO).future {
                 withTimeout(10_000) {
                     val dao = database.clothingDao()

@@ -9,6 +9,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -74,7 +75,7 @@ class OutfitsFragment : Fragment(R.layout.fragment_outfits) {
         }
 
         backCallback = requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
-            goBack()
+            if (binding.editor.save.isEnabled) goBack()
         }
         binding.createOutfit.setOnClickListener { openForm(null) }
         form.outfitName.doAfterTextChanged { form.outfitNameField.error = null }
@@ -113,7 +114,8 @@ class OutfitsFragment : Fragment(R.layout.fragment_outfits) {
     private fun showScreen() {
         val selected = outfits.firstOrNull { it.outfit.id == currentId }
         if (!editing && binding.editor.root.isVisible) {
-            ViewCompat.getWindowInsetsController(binding.root)?.hide(WindowInsetsCompat.Type.ime())
+            WindowCompat.getInsetsController(requireActivity().window, binding.root)
+                .hide(WindowInsetsCompat.Type.ime())
         }
         binding.overview.isVisible = !editing && currentId == null
         binding.editor.root.isVisible = editing
@@ -200,8 +202,10 @@ class OutfitsFragment : Fragment(R.layout.fragment_outfits) {
     }
 
     private fun writeOutfit(operation: suspend () -> Unit) {
-        val actions = listOf(binding.editor.save, binding.editor.cancel, binding.detail.edit,
-            binding.detail.delete, binding.detail.back)
+        val actions = listOf(
+            binding.editor.save, binding.editor.cancel,
+            binding.detail.edit, binding.detail.delete, binding.detail.back
+        )
         actions.forEach { it.isEnabled = false }
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -228,6 +232,7 @@ class OutfitsFragment : Fragment(R.layout.fragment_outfits) {
     override fun onDestroyView() {
         confirmation?.dismiss()
         confirmation = null
+        outfits = emptyList()
         viewBinding = null
         super.onDestroyView()
     }

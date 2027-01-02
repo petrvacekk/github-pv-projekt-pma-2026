@@ -37,7 +37,7 @@ object PhotoStorage {
     }
 
     suspend fun delete(context: Context, fileName: String?) {
-        if (fileName == null) return
+        if (fileName.isNullOrBlank() || File(fileName).name != fileName || fileName == "..") return
         withContext(Dispatchers.IO) {
             File(directory(context), fileName).delete()
         }
@@ -60,7 +60,7 @@ object PhotoStorage {
 
     suspend fun showPreview(image: ImageView, uri: Uri, crop: Boolean = false): Boolean {
         val context = image.context
-        val size = if (image.layoutParams.width > 0) image.layoutParams.width else image.layoutParams.height
+        val size = maxOf(image.width, image.height, image.layoutParams.width, image.layoutParams.height)
         val bitmap = withContext(Dispatchers.IO) {
             try {
                 decode(context, uri, size)
@@ -86,7 +86,7 @@ object PhotoStorage {
         context.contentResolver.openInputStream(uri) ?: throw IOException("Photo unavailable")
 
     private fun sampleSize(width: Int, height: Int, target: Int): Int {
-        if (width <= 0 || height <= 0) throw IOException("Invalid photo dimensions")
+        if (width <= 0 || height <= 0 || target <= 0) throw IOException("Invalid photo dimensions")
         var sample = 1
         while (maxOf(width, height) / sample >= target * 2) sample *= 2
         return sample
@@ -128,6 +128,8 @@ object PhotoStorage {
             }
         }
         if (matrix.isIdentity) return bitmap
-        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        if (rotated !== bitmap) bitmap.recycle()
+        return rotated
     }
 }

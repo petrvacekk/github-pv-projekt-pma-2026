@@ -14,8 +14,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -163,7 +163,7 @@ class WardrobeFragment : Fragment(R.layout.fragment_wardrobe) {
                         clothingDao.searchItems(query, category).collectLatest { items ->
                             clothingAdapter.submitList(items)
                             if (items.isEmpty()) {
-                                val hasItems = query.isNotEmpty() && clothingDao.countItems(category) > 0
+                                val hasItems = query.isNotEmpty() && clothingDao.hasItems(category)
                                 binding.emptyItems.setText(
                                     if (hasItems) R.string.no_matching_items else R.string.no_items_yet
                                 )
@@ -299,16 +299,11 @@ class WardrobeFragment : Fragment(R.layout.fragment_wardrobe) {
         val context = requireContext().applicationContext
         val newFileName = uri?.let { PhotoStorage.save(context, it) }
         val updated = item.copy(photoFileName = newFileName ?: item.photoFileName)
-        var written = false
         try {
-            if (updated.id == 0L) {
-                clothingDao.insert(updated)
-            } else if (clothingDao.update(updated) != 1) {
-                throw SQLiteException("Item no longer exists")
-            }
-            written = true
-        } finally {
-            if (!written) PhotoStorage.delete(context, newFileName)
+            clothingDao.save(updated)
+        } catch (error: Exception) {
+            PhotoStorage.delete(context, newFileName)
+            throw error
         }
         if (oldFileName != updated.photoFileName) PhotoStorage.delete(context, oldFileName)
     }
@@ -377,6 +372,7 @@ class WardrobeFragment : Fragment(R.layout.fragment_wardrobe) {
             } catch (error: Exception) {
                 ensureActive()
                 val message = when (error) {
+                    is ArithmeticException -> R.string.price_total_too_large
                     is SQLiteException -> R.string.item_write_failed
                     is IOException, is SecurityException, is IllegalArgumentException -> R.string.photo_save_error
                     else -> throw error

@@ -3,6 +3,8 @@ package com.example.ownly
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ownly.data.ClothingItem
 import com.example.ownly.databinding.ItemClothingBinding
@@ -14,8 +16,7 @@ import java.math.BigDecimal
 class ClothingAdapter(
     private val scope: CoroutineScope,
     private val onItemClick: (ClothingItem) -> Unit
-) : RecyclerView.Adapter<ClothingAdapter.ClothingViewHolder>() {
-    private var items: List<ClothingItem> = emptyList()
+) : ListAdapter<ClothingItem, ClothingAdapter.ClothingViewHolder>(ClothingDiff) {
 
     class ClothingViewHolder(val binding: ItemClothingBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -29,10 +30,9 @@ class ClothingAdapter(
     }
 
     override fun onBindViewHolder(holder: ClothingViewHolder, position: Int) {
-        val item = items[position]
+        val item = getItem(position)
         val binding = holder.binding
         holder.photoJob?.cancel()
-        PhotoStorage.showPlaceholder(binding.itemPhoto)
         holder.photoJob = scope.launch {
             PhotoStorage.showStoredPhoto(binding.itemPhoto, item.photoFileName, crop = true)
         }
@@ -41,18 +41,16 @@ class ClothingAdapter(
         binding.root.setOnClickListener { onItemClick(item) }
     }
 
-    override fun getItemCount(): Int = items.size
-
     override fun onViewRecycled(holder: ClothingViewHolder) {
         holder.photoJob?.cancel()
         PhotoStorage.showPlaceholder(holder.binding.itemPhoto)
         super.onViewRecycled(holder)
     }
+}
 
-    fun submitList(newItems: List<ClothingItem>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
+internal object ClothingDiff : DiffUtil.ItemCallback<ClothingItem>() {
+    override fun areItemsTheSame(old: ClothingItem, new: ClothingItem) = old.id == new.id
+    override fun areContentsTheSame(old: ClothingItem, new: ClothingItem) = old == new
 }
 
 fun formatPrice(context: Context, minorUnits: Long): String {

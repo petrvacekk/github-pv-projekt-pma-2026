@@ -3,13 +3,15 @@
 ## 1. Účel a rozsah projektu
 Ownly je semestrální Android aplikace pro evidenci osobních věcí, primárně oblečení. Cílem je funkční aplikace střední obtížnosti, jejíž kód student samostatně rozumí a obhájí u zkoušky.
 
-Požadovaný rozsah (převzato z původního AGENTS.md):
-- vlastní kategorie a jejich správa;
+Finální rozsah projektu
+- šest předdefinovaných kategorií oblečení;
 - evidence oblečení: fotografie, název, popis, pořizovací cena;
 - zobrazení, přidání, úprava, mazání, vyhledávání a filtrování položek;
-- vytvoření a uložení outfitů z položek šatníku;
-- možnost pozdějšího rozšíření na jiné osobní věci.
-- Databáze, minimálně CRUD a vlastní originální GitHub Wiki tutoriál pro odevzdání.
+- vytvoření, zobrazení, úprava a mazání outfitů z položek šatníku;
+- přehled hodnoty šatníku, počtu položek, průměrné ceny a rozložení podle kategorií;
+- lokální databáze Room s CRUD a vlastní GitHub Wiki tutoriál pro odevzdání.
+
+Vlastní kategorie a jejich správa nejsou součástí finální verze.
 
 Automatický import produktů z URL není součástí základního rozsahu. Cloud, účty, synchronizace, e-shopové API, notifikace apod. nezaváděj bez požadavku studenta.
 
@@ -54,17 +56,17 @@ Tento soubor je samostatný souhrn aplikačních postupů z 37 Wiki stránek vyu
 
 ## 6. Databáze a CRUD (Wiki 008a–c, 009a–i)
 ### Datový model a přístup
-- Room je zdroj pravdy pro položky, kategorie a outfity. Data nemají existovat pouze v proměnných UI, SharedPreferences ani JSON souboru.
+- Room je zdroj pravdy pro oblečení, outfity a jejich vazby. Kategorie jsou pevně definované v prostředcích aplikace.
 - Ve stávajícím balíčku data pokračuj v jednoduchém uspořádání: @Entity data class, rozhraní @Dao, abstraktní @Database : RoomDatabase. Jedna thread-safe instance AppDatabase.getDatabase(context) s applicationContext, bez vytváření databáze při každém kliknutí.
 - Entita reprezentuje řádek, ID je stabilní @PrimaryKey(autoGenerate = true); zachovej typ Long a existující jména tabulek/sloupců. Cena je již uložena jako Long v haléřích, nikdy ji bez důvodu nepřeváděj na Double ani nepoužívej částku v korunách jako hodnotu sloupce.
 - CREATE: @Insert suspend; READ: parametrizované @Query, u seznamu Flow<List<T>>; UPDATE: @Update suspend se stejným ID; DELETE: @Delete suspend po potvrzení. Neměň existující ID při editaci. Pro detail načti podle ID, pokud je potřeba aktuální stav.
 - Validuj povinný název a nezápornou cenu před zápisem, bezpečně zpracuj neplatný formát. Zobraz prázdný stav a chyby. Po dobu zápisu zamez duplicitnímu odeslání; dialog zavři až po úspěchu.
-- Pro budoucí vlastní kategorie a outfity navrhni nejdřív schéma a vztahy (kategorie–položky 1:N; outfit–oblečení M:N přes spojovací tabulku se stabilními ID). Zachovej stávající položky a převeď současné klíče kategorií promyšlenou migrací. O výchozích kategoriích a chování při jejich odstranění nerozhoduj bez odsouhlasení; nezaváděj zbytečné tabulky předčasně.
+- Zachovej stabilní klíče kategorií v clothing_items.category. Vztah M:N mezi outfity a oblečením zajišťuje outfit_items. Při smazání outfitu nebo kusu oblečení se automaticky odstraní jeho vazby.
 
 ### Asynchronní práce, seznamy a hledání
 - Nezablokuj UI: žádné Thread.sleep, runBlocking ani allowMainThreadQueries. Room suspend/Flow využívej z lifecycleScope; u Fragmentu viewLifecycleOwner.lifecycleScope + repeatOnLifecycle(STARTED). Ruční práci se soubory nebo synchronní I/O přepni na Dispatchers.IO; změny UI prováděj na hlavním vlákně. Ošetři výjimky a nezachytávej zrušení korutiny jako chybu.
 - Wiki 009d–f používá RecyclerView + samostatný item XML + RecyclerView.Adapter/ViewHolder s ViewBinding. Pro rostoucí seznam oblečení/outfitů preferuj tento výukový vzor (seznam nebo mřížka; LayoutManager podle potřeby). Adapter jen zobrazuje data a předává kliknutí pomocí callbacků, např. onEditClick/onDeleteClick; databázové operace řeší Fragment. Převod současného jednoduchého seznamu udělej při práci na seznamu, ne bez požadavku.
-- Pozoruj Flow z DAO a při změně aktualizuj adapter. Jednoduchý submitList je na úrovni výuky dostačující; ListAdapter/DiffUtil pouze když je prokazatelně užitečný. Nevkládej RecyclerView do nekonečně rostoucího ScrollView.
+- Pozoruj Flow z DAO a při změně předávej seznam přes submitList. ListAdapter a DiffUtil porovnávají stabilní ID a obsah položek, aby se znovu načítaly jen změněné řádky. Nevkládej RecyclerView do nekonečně rostoucího ScrollView.
 - Wiki 009i používá SearchView, MutableStateFlow a DAO s LIKE dotazem nad více poli. Pro Ownly hledej například v name a description a případně kombinuj s vybranou kategorií; dotazy parametrizuj. U prázdného dotazu zobraz příslušný seznam, při změně hledání zruš starý sběr (collectLatest/flatMapLatest či existující Job). UI výběru kategorie může podle situace používat Spinner a ArrayAdapter nebo současné kategorie.
 - Rozlišuj stav obrazovky od persistence. DataStore je vhodný jen pro malé předvolby (např. preferované zobrazení); SharedPreferences se ve výuce ukazuje jako starší řešení. Pro Ownly jej nezaváděj bez konkrétní potřeby.
 
@@ -87,12 +89,13 @@ Tento soubor je samostatný souhrn aplikačních postupů z 37 Wiki stránek vyu
 - 001, 003, 012: základy SDK/AVD/Gradle, životní cyklus Activity, posluchače událostí, kolekce, bezpečná konverze hodnot, jednoduché Kotlin funkce, val/var, when a null safety.
 - 000z: až v závěru řeš vlastní adaptivní launcher ikonu, versionCode/versionName, signed APK nebo AAB. APK je vhodný pro školní odevzdání; publikování a podepisování jen po dohodě. Necommituj local.properties, klíče, hesla ani keystore.
 
-## 9. Stav projektu a navazující práce
-Snapshot k 26. 12. 2026 (podle zdrojových souborů, nikoli nového spuštění emulátoru; před každým úkolem zkontroluj aktuální stav):
-- MainActivity a tři fragmenty existují; Home a Outfits jsou zatím jednoduché obrazovky. Wardrobe obsahuje 6 předdefinovaných kategorií, detail kategorie, seznam a přidání/editaci/mazání pomocí dialogu.
-- AppDatabase, ClothingItem, ClothingDao v data; Room databáze ownly.db verze 1, tabulka clothing_items; reaktivní čtení seznamu a základní CRUD jsou v kódu. Výběr kategorií je zatím statický.
-- Výchozí model obsahuje id, name, category, description, purchasePriceInMinorUnits. Ukládání fotek, vlastní dynamické kategorie, trvalé outfity a hledání nejsou zatím implementovány.
-- Navazuj po malých krocích: ověř základní CRUD; pokud je to relevantní, přidej RecyclerView; navrhni a implementuj vlastní kategorie s migrací; fotografie; outfity; vyhledávání/filtrování; testy a finální dokumentace. Pořadí uprav podle požadavku studenta; nerozpracovávej vše najednou.
+## 9. Stav projektu k 2. 1. 2027
+- MainActivity přepíná Home, Wardrobe a Outfits. Všechny obrazovky používají ViewBinding, světlý a tmavý motiv Ownly.
+- Home sleduje souhrny z Room. Průměr počítá pouze z kladných cen, podíly kategorií z celkové pořizovací hodnoty.
+- Wardrobe nabízí All items a kategorie T-shirts, Pants, Hoodies, Jackets, Shoes a Accessories. Vyhledávání podle názvu a popisu lze kombinovat s filtrem kategorie. Dialogy umožňují správu položek a volitelných fotografií.
+- Outfits umožňuje vybrat existující oblečení, upravit výběr a zobrazit celkovou cenu. Stejný kus může být v několika outfitech. Po smazání posledního kusu zůstává prázdný outfit dostupný k editaci.
+- Databáze ownly.db má verzi 3. MIGRATION_1_2 přidává photoFileName do clothing_items, MIGRATION_2_3 vytváří outfits a outfit_items. Fotografie jsou v filesDir/clothing_photos, v Room je pouze název souboru.
+- Jednotkové testy ověřují výpočty statistik. Instrumentační testy pokrývají migrace, reaktivní statistiky, transakce outfitů a mazání vazeb.
 
 ## 10. Pracovní pravidla pro Codex
 1. Nejprve zkontroluj aktuální zadání, git status, stávající soubory a relevantní sekci tohoto AGENTS.md. Zachovej změny, které jsi nevytvořil.

@@ -3,6 +3,8 @@ package com.example.ownly
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ownly.data.OutfitWithItems
 import com.example.ownly.databinding.ItemOutfitBinding
@@ -13,8 +15,7 @@ import kotlinx.coroutines.launch
 class OutfitAdapter(
     private val scope: CoroutineScope,
     private val onClick: (OutfitWithItems) -> Unit
-) : RecyclerView.Adapter<OutfitAdapter.OutfitViewHolder>() {
-    private var outfits = emptyList<OutfitWithItems>()
+) : ListAdapter<OutfitWithItems, OutfitAdapter.OutfitViewHolder>(OutfitDiff) {
 
     class OutfitViewHolder(val binding: ItemOutfitBinding) : RecyclerView.ViewHolder(binding.root) {
         val previews = listOf(binding.preview1, binding.preview2, binding.preview3)
@@ -27,7 +28,7 @@ class OutfitAdapter(
     }
 
     override fun onBindViewHolder(holder: OutfitViewHolder, position: Int) {
-        val outfit = outfits[position]
+        val outfit = getItem(position)
         val binding = holder.binding
         val count = outfit.items.size
         binding.outfitName.text = outfit.outfit.name
@@ -46,7 +47,7 @@ class OutfitAdapter(
         holder.photoJob = scope.launch {
             for ((image, item) in holder.previews.zip(previews)) {
                 PhotoStorage.showStoredPhoto(image, item.photoFileName, crop = true)
-                if (item.photoFileName != null) {
+                if (image.contentDescription != null) {
                     image.contentDescription = image.context.getString(R.string.outfit_photo, item.name)
                 }
             }
@@ -57,11 +58,9 @@ class OutfitAdapter(
         holder.photoJob?.cancel()
         super.onViewRecycled(holder)
     }
+}
 
-    override fun getItemCount() = outfits.size
-
-    fun submitList(values: List<OutfitWithItems>) {
-        outfits = values
-        notifyDataSetChanged()
-    }
+private object OutfitDiff : DiffUtil.ItemCallback<OutfitWithItems>() {
+    override fun areItemsTheSame(old: OutfitWithItems, new: OutfitWithItems) = old.outfit.id == new.outfit.id
+    override fun areContentsTheSame(old: OutfitWithItems, new: OutfitWithItems) = old == new
 }

@@ -124,24 +124,27 @@
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/category_detail"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="16dp"
-        android:orientation="vertical"
         android:visibility="gone">
 
         <include
             android:id="@+id/wardrobe_controls"
-            layout="@layout/wardrobe_controls" />
+            layout="@layout/wardrobe_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/empty_items"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite"
+            app:layout_constraintTop_toBottomOf="@id/wardrobe_controls"
             android:gravity="center"
             android:paddingTop="24dp"
             android:paddingBottom="24dp"
@@ -156,6 +159,7 @@
             android:paddingBottom="12dp"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
-    </LinearLayout>
+            app:layout_constraintTop_toBottomOf="@id/wardrobe_controls"
+            app:layout_constraintBottom_toBottomOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>

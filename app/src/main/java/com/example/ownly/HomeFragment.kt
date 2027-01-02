@@ -14,6 +14,7 @@ import com.example.ownly.data.WardrobeSummary
 import com.example.ownly.databinding.FragmentHomeBinding
 import com.example.ownly.databinding.ItemCategorySummaryBinding
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.NumberFormat
@@ -52,9 +53,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 combine(
                     clothingDao.getWardrobeSummary(),
                     clothingDao.getCategorySummaries()
-                ) { summary, categories -> summary to categories }.collect { (summary, categories) ->
-                    binding.showDashboard(summary, categories)
-                }
+                ) { summary, categories -> summary to categories }
+                    .distinctUntilChanged()
+                    .collect { (summary, categories) -> binding.showDashboard(summary, categories) }
             }
         }
     }
@@ -108,7 +109,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun formatSummaryPrice(minorUnits: Long): String {
-        // Allow wrapping between thousands groups on narrow cards.
         val crowns = if (minorUnits == 0L) "0" else {
             priceFormat.format(BigDecimal.valueOf(minorUnits, 2)).replace('\u00A0', ' ')
         }

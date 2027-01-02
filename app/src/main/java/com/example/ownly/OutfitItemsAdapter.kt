@@ -3,6 +3,7 @@ package com.example.ownly
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ownly.data.ClothingItem
 import com.example.ownly.databinding.ItemOutfitClothingBinding
@@ -14,8 +15,7 @@ class OutfitItemsAdapter(
     private val scope: CoroutineScope,
     private val selectedIds: MutableSet<Long>? = null,
     private val onSelectionChanged: () -> Unit = {}
-) : RecyclerView.Adapter<OutfitItemsAdapter.ItemViewHolder>() {
-    private var items = emptyList<ClothingItem>()
+) : ListAdapter<ClothingItem, OutfitItemsAdapter.ItemViewHolder>(ClothingDiff) {
 
     class ItemViewHolder(val binding: ItemOutfitClothingBinding) : RecyclerView.ViewHolder(binding.root) {
         var photoJob: Job? = null
@@ -27,11 +27,10 @@ class OutfitItemsAdapter(
     }
 
     override fun onBindViewHolder(holder: ItemViewHolder, position: Int) {
-        val item = items[position]
+        val item = getItem(position)
         val binding = holder.binding
         binding.itemName.text = item.name
         holder.photoJob?.cancel()
-        PhotoStorage.showPlaceholder(binding.itemPhoto)
         holder.photoJob = scope.launch {
             PhotoStorage.showStoredPhoto(binding.itemPhoto, item.photoFileName, crop = true)
         }
@@ -55,12 +54,5 @@ class OutfitItemsAdapter(
     override fun onViewRecycled(holder: ItemViewHolder) {
         holder.photoJob?.cancel()
         super.onViewRecycled(holder)
-    }
-
-    override fun getItemCount() = items.size
-
-    fun submitList(values: List<ClothingItem>) {
-        items = values
-        notifyDataSetChanged()
     }
 }

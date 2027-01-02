@@ -75,5 +75,6 @@
     <string name="item_price">Purchase price (CZK, optional)</string>
     <string name="item_name_required">Enter an item name.</string>
     <string name="invalid_item_price">Enter a valid non-negative price with up to two decimal places.</string>
+    <string name="price_total_too_large">This price would make the wardrobe total too large.</string>
     <string name="item_write_failed">Could not save the change. Try again.</string>
 </resources>
