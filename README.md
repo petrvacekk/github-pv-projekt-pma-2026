@@ -50,7 +50,13 @@ Veškerá data jsou uložena lokálně v zařízení. Aplikace nevyžaduje uživ
 
 ## Dokumentace
 
-Podrobný popis implementace bude dostupný v GitHub Wiki projektu.
+## Dokumentace
+
+Podrobný technický tutoriál projektu je dostupný v [GitHub Wiki](https://github.com/petrvacekk/github-pv-projekt-pma-2026/wiki).
+
+## Stažení aplikace
+
+[Stáhnout Ownly v1.0 (APK)](https://github.com/petrvacekk/github-pv-projekt-pma-2026/releases/download/v1/Ownly-v1.0.apk)
 
 ## Autor
 
