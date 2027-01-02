@@ -50,8 +50,6 @@ Veškerá data jsou uložena lokálně v zařízení. Aplikace nevyžaduje uživ
 
 ## Dokumentace
 
-## Dokumentace
-
 Podrobný technický tutoriál projektu je dostupný v [GitHub Wiki](https://github.com/petrvacekk/github-pv-projekt-pma-2026/wiki).
 
 ## Stažení aplikace
